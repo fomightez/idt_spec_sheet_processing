@@ -44,11 +44,23 @@ STAGE 2: the main file (only with `--main shared_sheet.tsv`)
     Use this when you already keep a curated list (for example a shared Google Sheet with the columns
     Sequence, Name, Comments, saved with File > Download > Tab-separated values) and only want NEW primers from
     the spec sheets added to it.
-      - The main file is never altered. Its rows are copied to the output exactly as they are, including any
-        extra columns, and its header row (if it has one) is reused. The script refuses to overwrite it.
-      - A spec-sheet entry whose sequence is already in the main file is dropped: the main file wins, including
-        its name and comments. Spec-sheet entries with no sequence are dropped if their name is already in the
-        main file.
+      - The main file itself is never altered, and the script refuses to overwrite it. Its rows are copied to the
+        output as they are, including any extra columns, and its header row (if it has one) is reused. The one
+        addition to a copied row is described in the next point.
+      - A spec-sheet entry whose sequence is already in the main file is not added again: the main file wins,
+        including its name and comments. But if the spec sheets know that sequence under another name, that name
+        is added to the END of the main row's comment in the OUTPUT as "; also listed as: <name>", for example
+        "GTGAGCCCCTGAAAGATGCT <TAB> UL99 For <TAB> 20 nts; Tm= 57.5 °C; also listed as: UL99 F".
+            * every name the spec sheets use for it counts: the name shown for it after NAME_OVERRIDES and the
+              names as written in the CSVs; several names are separated by " | "
+            * the row's own name, and any name its comment already lists, is skipped
+            * a row that already has an "also listed as: ..." part is extended, not given a second one, so
+              running the script again on its own output changes nothing
+            * these rows are listed in the console report with their row numbers in the sheet; they are NOT in the
+              "..._new_only.tsv" file, which holds only new primers (change that sheet row by hand, or use the full
+              list)
+            * can be switched off with ADD_OTHER_NAMES_TO_MAIN_ROWS in the SETTINGS block
+        Spec-sheet entries with no sequence are dropped if their name is already in the main file.
       - Only sequences the main file does not have are added, with the usual comments plus these flags:
             "same bases as main-file entry ... but different modifications"  (possible duplicate, the
                                                                              modification codes are spelled
@@ -61,7 +73,8 @@ STAGE 2: the main file (only with `--main shared_sheet.tsv`)
         same name with different sequences) and lists main-file entries whose name differs from the spec sheets.
 
 Settings you may want to change (SETTINGS block, just below the imports)
-    DEGREE_SYMBOL, NAME_OVERRIDES, FLAG_ALTERNATE_NAMES, HEADER / WRITE_HEADER, TM_CONFLICT_TOLERANCE, STATUS_RANK.
+    DEGREE_SYMBOL, NAME_OVERRIDES, FLAG_ALTERNATE_NAMES, ADD_OTHER_NAMES_TO_MAIN_ROWS, HEADER / WRITE_HEADER,
+    TM_CONFLICT_TOLERANCE, STATUS_RANK.
 
 Nothing is dropped silently: every merged name is listed in the comment and in the console report, rows with a
 missing sequence are kept (and flagged), and rows that share a name but have different sequences are all kept
@@ -90,6 +103,11 @@ TM_CONFLICT_TOLERANCE = 0.05
 
 # When same-sequence entries are merged, add "also listed as: <other names>" to the kept entry's comments.
 FLAG_ALTERNATE_NAMES = True
+
+# With --main: when the spec sheets know a sequence that the main file already has under a different name, add the
+# other name(s) to the end of that main row's comment in the OUTPUT as "; also listed as: ..." (the main file itself
+# is never changed). Only applies while FLAG_ALTERNATE_NAMES is also True.
+ADD_OTHER_NAMES_TO_MAIN_ROWS = True
 
 # First line of the output files. (If the main file has its own header row, that one is used instead.)
 HEADER = ("Sequence", "Name", "Comments")
@@ -195,6 +213,34 @@ def row_name(cells):
     return clean_field(cells[1]) if len(cells) > 1 else ""
 
 
+ALSO_LABEL = "also listed as:"      # the same words, and
+ALSO_SEPARATOR = " | "              # the same separator, that the "also listed as" comments above use
+ALSO_PART = re.compile(re.escape(ALSO_LABEL) + r"(?:(?!;\s).)*", re.IGNORECASE)   # runs to the next "; " or the end
+
+
+def names_in_also_parts(comment):
+    """Every name in every 'also listed as: A | B' part of a comment (split on ' | ', so a name that itself starts
+    with a pipe, such as '|E1-72 Forward', stays whole)."""
+    names = []
+    for m in ALSO_PART.finditer(comment):
+        body = m.group(0)[len(ALSO_LABEL):].strip()
+        names += [n.strip() for n in body.split(ALSO_SEPARATOR) if n.strip()]
+    return names
+
+
+def add_also_listed(comment, new_names):
+    """The comment with new_names added: an existing 'also listed as:' part is extended, otherwise
+    '; also listed as: ...' is added at the end."""
+    if not new_names:
+        return comment
+    joined = ALSO_SEPARATOR.join(new_names)
+    m = ALSO_PART.search(comment)
+    if m:
+        end = m.start() + len(m.group(0).rstrip())
+        return comment[:end] + ALSO_SEPARATOR + joined + comment[end:]
+    return (comment.rstrip() + "; " if comment.strip() else "") + f"{ALSO_LABEL} {joined}"
+
+
 def read_main_file(path):
     """Read the ground-truth TSV. Returns (header_cells or None, rows) where each row is a list of cell strings
     kept exactly as written (only trailing empty cells and blank lines are dropped)."""
@@ -269,7 +315,8 @@ def main():
                     help="encoding of the TSV (default utf-8; try utf-8-sig if Excel, or other spreadsheet software, garbles symbols.)")
     ap.add_argument("--main", dest="main_file",
                     help="ground-truth TSV (Sequence, Name, Comments), e.g. the shared Google Sheet saved as .tsv. "
-                         "It is never altered; only sequences it lacks are added.")
+                         "It is never altered; only sequences it lacks are added, and other names the spec sheets "
+                         "use for its sequences are added to the comments in the output.")
     ap.add_argument("--main-order", dest="main_order", action="store_true",
                     help="with --main: keep the main file's rows in their original order and put new entries below "
                          "(default: sort everything by name)")
@@ -414,6 +461,28 @@ def main():
                 name_clashes.append((e, main_name_rows[name_key(e["name"])]))
             new_entries.append(e)
 
+    # The output gets COPIES of the main rows. A row the spec sheets know under another name gets that name added to its
+    # comment; the rows as read from the main file (used for all the comparisons and the report) are not touched.
+    main_cells_out = [list(c) for c in main_rows]
+    rows_given_names = []                                     # (row index, names added)
+    if main_path and FLAG_ALTERNATE_NAMES and ADD_OTHER_NAMES_TO_MAIN_ROWS:
+        for e, rows_ in already_in_main:
+            if not e["seq"]:
+                continue                                      # matched on name only: no other names to offer
+            spec_names = {}
+            for n in [e["name"]] + list(e["sheet_names"]):    # the name shown after overrides, and the names as written
+                spec_names.setdefault(name_key(n), n)
+            for i in rows_:
+                cells = main_cells_out[i]
+                comment = cells[2] if len(cells) > 2 else ""
+                have = {name_key(n) for n in names_in_also_parts(comment)} | {name_key(row_name(cells))}
+                new = sorted((n for k, n in spec_names.items() if k not in have), key=natural_key)
+                if new:
+                    while len(cells) < 3:
+                        cells.append("")
+                    cells[2] = add_also_listed(comment, new)
+                    rows_given_names.append((i, new))
+
     # ---------------------------------------------------------------- 5. write the files
     def sort_rows(rows):
         return [line for _, _, line in sorted(rows, key=lambda r: (r[0], r[1]))]
@@ -422,7 +491,7 @@ def main():
                 for e in new_entries]
     new_lines = sort_rows(new_rows)
     if main_path:
-        main_out = [(natural_key(row_name(c)), row_seq_key(c), "\t".join(c)) for c in main_rows]
+        main_out = [(natural_key(row_name(c)), row_seq_key(c), "\t".join(c)) for c in main_cells_out]
         body = ([r[2] for r in main_out] + new_lines) if args.main_order else sort_rows(main_out + new_rows)
     else:
         body = new_lines
@@ -501,7 +570,7 @@ def main():
                   "left as they are:")
             for n, rows_ in name_diff.items():
                 print(f"   '{row_name(main_rows[rows_[0]])}': rows " + ", ".join(str(sheet_row(i)) for i in rows_))
-        print(f"Spec-sheet entries already in the main file (ignored, main file wins): {len(already_in_main)}")
+        print(f"Spec-sheet entries already in the main file (not added again, main file wins): {len(already_in_main)}")
         renamed = []
         for e, rows_ in already_in_main:
             main_names = {name_key(row_name(main_rows[i])) for i in rows_}
@@ -513,6 +582,11 @@ def main():
             for e, rows_ in renamed:
                 mnames = " | ".join(row_name(main_rows[i]) for i in rows_)
                 print(f"      row {sheet_row(rows_[0])}: main file '{mnames}'   spec sheets: {' | '.join(e['sheet_names'])}")
+        if rows_given_names:
+            print(f"   main-file rows that got 'also listed as' names in the OUTPUT ({len(rows_given_names)}); "
+                  "the main file itself is unchanged:")
+            for i, names in sorted(rows_given_names):
+                print(f"      row {sheet_row(i)} '{row_name(main_rows[i])}': also listed as: {ALSO_SEPARATOR.join(names)}")
         print(f"NEW entries added: {len(new_entries)}")
         if near_matches:
             print(f"   possible duplicates, same bases but different modification codes ({len(near_matches)}), flagged:")
