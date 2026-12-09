@@ -75,7 +75,7 @@ from PIL import ImageOps
 known_text_error_substitutions = {
     'TB4AQE': 'TB40E',
     'TBAOE': 'TB40E',
-    'ktl Amp': 'kt1 Amp,
+    'ktl Amp': 'kt1 Amp',
     'kt1l Amp': 'kt1 Amp',
     'TATI! F': 'TAT1 F',
     'TATI R': 'TAT1 R',
