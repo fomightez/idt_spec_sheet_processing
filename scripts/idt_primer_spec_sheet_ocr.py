@@ -37,6 +37,19 @@ Round 2 - disregard_dashes_in_sequence
       - Marks that touch letters and change them (T read as F, say) are NOT fixed by this setting;
         those rows still show up as REVIEW.
 
+Name check (new)
+----------------
+Tesseract often reads a "1" at the end of a word in a primer name as "]" (e.g. 'Primer]' for 'Primer1').
+A name with a "]" at the end of a word is treated as suspect and triggers a retry: the name line
+(the "Sequence - <name>" row) is cropped, upscaled and re-OCR'd with other settings until a reading
+without the stray "]" is found. The retry only accepts a reading that still looks like the original name
+(see NAME_MIN_SIMILARITY). If nothing passes, the name is left as read and the row is marked REVIEW_NAME.
+A name that ends in a capital "R" with no space directly in front of it (e.g. 'GAPDHR', which may be
+'GAPDH R' with the space lost, or a real name like 'PrimeR' or 'GAPDH_R') triggers the same retry. Since
+a rescan is cheap and many such names are genuine, a re-read that reproduces the original name exactly
+counts as a confirmation: the name is kept, marked CONFIRMED, and not flagged for review.
+See the name_* settings below. The CSV columns 'name_check' and 'name_fix' record what happened.
+
 Audit trail: what each round changed is recorded in the CSV 'text_fixes' column, for example
 'TB4AQE->TB40E' or 'removed 2 dash(es) in sequence'. The --debug text files keep the raw Tesseract
 output from before either round.
@@ -44,6 +57,7 @@ output from before either round.
 import argparse
 import csv
 import re
+from difflib import SequenceMatcher
 from pathlib import Path
 
 import pytesseract
@@ -61,6 +75,11 @@ from PIL import ImageOps
 known_text_error_substitutions = {
     'TB4AQE': 'TB40E',
     'TBAOE': 'TB40E',
+    'ktl Amp': 'kt1 Amp,
+    'kt1l Amp': 'kt1 Amp',
+    'TATI! F': 'TAT1 F',
+    'TATI R': 'TAT1 R',
+    'ORC]1': 'ORC1',
 }
 
 # Round 2: ignore stray pencil/pen marks that OCR reads as a dash inside the sequence
@@ -74,6 +93,23 @@ known_text_error_substitutions = {
 #   [('0905_', [2]),('0906_', [9,18]) ]   -> several of the above rules (a page matching any rule is fixed)
 #disregard_dashes_in_sequence = [('0905_', [2]),('0906_', [9]) ] 
 disregard_dashes_in_sequence = 'all'
+
+# Name check: a "]" at the end of a word in the primer name (usually a misread "1") triggers a re-scan
+# of the name line.
+#   name_bracket_triggers_retry          True/False: switch the whole name check on or off.
+#   name_bracket_only_if_unbalanced      True: only flag when there are more "]" than "[" in the name, so
+#                                        a legitimate name like 'Probe[FAM]' is left alone.
+#   NAME_MIN_SIMILARITY                  0-1; a re-read name must be at least this similar to the original
+#                                        reading, to stop the retry from swapping in an unrelated line.
+name_bracket_triggers_retry = True
+name_bracket_only_if_unbalanced = True
+NAME_MIN_SIMILARITY = 0.7
+
+# Name check, trailing "R": a name ending in a capital R with no space in front of it ('GAPDHR', 'GAPDH_R')
+# triggers a re-scan of the name line too. It is hard to tell a lost space from a genuine name, so the rescan
+# decides: a re-read that matches the original confirms it, a re-read with the space back replaces it.
+#   name_trailing_r_triggers_retry       True/False: switch this trigger on or off.
+name_trailing_r_triggers_retry = True
 # ====================================================================================
 
 # ---------------------------------------------------------------- OCR step
@@ -127,6 +163,12 @@ TM_RE = re.compile(r"\bTm\s*\([^)]*\)\s*\*?\s*[:;]?\s*(\d{2}(?:\.\d)?)", re.IGNO
 FOLD_TM_RE = re.compile(r"Folding\s*Tm\s*[:;]?\s*(\d{2}(?:\.\d)?)", re.IGNORECASE)
 MW_RE = re.compile(r"Mol\w*\s*Weight\s*[:;]?\s*(\d{1,3}(?:,\d{3})*(?:\.\d+)?)", re.IGNORECASE)
 
+# A "]" directly after a letter/digit/underscore and followed by whitespace or end of the name,
+# i.e. a "]" at the end of a word. This is how a misread "1" typically shows up.
+NAME_BRACKET_RE = re.compile(r"(?<=\w)\](?=\s|$)")
+# A capital "R" at the very end of the name with anything other than whitespace directly before it.
+NAME_TRAILING_R_RE = re.compile(r"(?<=\S)R$")
+
 # Molecular-weight check. DNA residue (dNMP) masses; MW = sum(residues) - 61.96 for a 5'-OH/3'-OH oligo.
 # On 30 of 30 clean unmodified sheets this agreed with IDT's printed value to within ~0.1 Da.
 # Any single-base substitution moves the MW by >= 9 Da, so a 1 Da tolerance is safe.
@@ -167,6 +209,22 @@ def calc_ext(seq):
         return None
     return (sum(EXT_NN[seq[i:i + 2]] for i in range(len(seq) - 1))
             - sum(EXT_MONO[c] for c in seq[1:-1]))
+
+def name_suspect_reasons(name):
+    """Why a primer name looks misread: a list containing 'BRACKET' and/or 'TRAILING_R' (empty = fine)."""
+    reasons = []
+    if not name:
+        return reasons
+    if name_bracket_triggers_retry and NAME_BRACKET_RE.search(name):
+        if not (name_bracket_only_if_unbalanced and name.count("]") <= name.count("[")):
+            reasons.append("BRACKET")
+    if name_trailing_r_triggers_retry and NAME_TRAILING_R_RE.search(name):
+        reasons.append("TRAILING_R")
+    return reasons
+
+def name_is_suspect(name):
+    """True if the primer name trips any of the name checks."""
+    return bool(name_suspect_reasons(name))
 
 def evaluate(seq, reported, mw_sheet, ext_sheet):
     """Run all consistency checks on a sequence. Returns the derived columns."""
@@ -220,6 +278,8 @@ def parse_sheet(text):
 
     return {
         "name": name,
+        "name_check": ("SUSPECT_" + "+".join(name_suspect_reasons(name))) if name_is_suspect(name) else "OK",
+        "name_fix": "",
         "sequence": seq,
         "bases_reported": bases_reported,
         "tm_c": float(tm.group(1)) if tm else None,
@@ -336,6 +396,85 @@ def refine_sequence(img, reported, mw_sheet, ext_sheet, strip_dashes=False):
                 return seq, label
     return None
 
+# --------------------------------------------- re-reading the primer name
+# The name sits on the "Sequence - <name>" row near the top of each sheet. When the first reading has a
+# "]" at the end of a word (a misread "1"), we crop that row, upscale it and OCR it again with other
+# settings. A reading is accepted only if it no longer looks suspect AND is similar to the first reading.
+def _name_boxes(img):
+    """Find every 'Sequence - <name>' row on the page. Returns a list of (box, line_text), top to bottom.
+    There can be several when a page holds more than one sheet."""
+    d = pytesseract.image_to_data(img, config=f"--psm {PAGE_PSM}", output_type=pytesseract.Output.DICT)
+    n = len(d["text"])
+    key = lambda k: (d["block_num"][k], d["par_num"][k], d["line_num"][k])
+    found = []
+    for i in range(n):
+        if d["text"][i].strip().lower() != "sequence":
+            continue
+        span = [k for k in range(i, n) if d["text"][k].strip() and key(k) == key(i)]
+        line_text = " ".join(d["text"][k].strip() for k in span)
+        if not NAME_RE.search(line_text):          # needs a dash/colon after 'Sequence' and a name after it
+            continue
+        pad_x, pad_y = 12, 15
+        box = (max(min(d["left"][k] for k in span) - pad_x, 0),
+               max(min(d["top"][k] for k in span) - pad_y, 0),
+               max(d["left"][k] + d["width"][k] for k in span) + pad_x,
+               max(d["top"][k] + d["height"][k] for k in span) + pad_y)
+        found.append((box, line_text))
+    found.sort(key=lambda b: b[0][1])
+    return found
+
+def _pick_name_box(boxes, name, sheet_index):
+    """Choose which 'Sequence - ...' row belongs to this sheet. Prefer the row whose text shares the most
+    bracket-free words with the name we read; fall back to the sheet's position on the page."""
+    words = [w for w in re.split(r"[\s_\-]+", name) if len(w) >= 3 and "]" not in w]
+    scores = [sum(w in text for w in words) for _, text in boxes]
+    if scores and max(scores) > 0:
+        return boxes[scores.index(max(scores))][0]
+    return boxes[min(sheet_index, len(boxes) - 1)][0]
+
+def _name_from_text(text):
+    """Pull a primer name out of OCR text from the name row, or '' if none is found."""
+    m = NAME_RE.search(text)
+    if not m:
+        return ""
+    name = NAME_TAIL_RE.sub("", m.group(1)).strip()
+    for wrong, right in known_text_error_substitutions.items():
+        name = name.replace(wrong, right)
+    return name
+
+def refine_name(img, name, sheet_index=0):
+    """Re-read a suspect name from an upscaled crop of its row. Returns one of
+        ("fixed", new_name, label)       a reading that passes the name checks and resembles the original
+        ("confirmed", name, label)       only for the trailing-R trigger: a re-read reproduced the original
+        None                             nothing acceptable"""
+    boxes = _name_boxes(img)
+    if not boxes:
+        return None
+    crop = img.crop(_pick_name_box(boxes, name, sheet_index))
+    can_confirm = name_suspect_reasons(name) == ["TRAILING_R"]    # names like PrimeR or GAPDH_R can be legitimate
+    attempts = []
+    for scale in (2, 3, 4, 1):
+        big = ImageOps.expand(crop.resize((crop.width * scale, crop.height * scale)), border=30, fill=255)
+        for psm in (7, 6):
+            attempts.append((f"name crop x{scale} psm{psm}", big, psm))
+    confirmed = None
+    for label, im, psm in attempts:
+        candidate = _name_from_text(pytesseract.image_to_string(im, config=f"--psm {psm}"))
+        if not candidate:
+            continue
+        if candidate == name:
+            if can_confirm and confirmed is None:
+                confirmed = label
+            continue
+        if name_is_suspect(candidate):
+            continue
+        if SequenceMatcher(None, name, candidate).ratio() < NAME_MIN_SIMILARITY:
+            continue
+        return "fixed", candidate, label
+    if confirmed:
+        return "confirmed", name, confirmed
+    return None
+
 # --------------------------------------------- re-reading the printed MW / extinction coefficient
 # Newer sheets have extra text ("For 100 uM: add 273 uL") in the right-hand column that sits between two
 # rows of the left column. Tesseract's whole-page mode groups words into lines by height, so it can split
@@ -400,6 +539,25 @@ def attempt_fixes(img, parsed, strip_dashes=False):
                 return fixed
     return None
 
+def attempt_name_fix(img, parsed, sheet_index=0):
+    """If the name looks suspect, re-read it. Updates 'name', 'name_check' and 'name_fix' in place."""
+    if not parsed["name_check"].startswith("SUSPECT"):
+        return
+    result = refine_name(img, parsed["name"], sheet_index)
+    if result and result[0] == "fixed":
+        old = parsed["name"]
+        parsed["name"] = result[1]
+        parsed["name_check"] = "FIXED"
+        parsed["name_fix"] = f"{old!r}->{result[1]!r} ({result[2]})"
+    elif result:                                   # confirmed: the upscaled re-read matched the first reading
+        parsed["name_check"] = "CONFIRMED"
+        parsed["name_fix"] = f"re-read matched ({result[2]})"
+    else:
+        parsed["name_check"] = "STILL_" + parsed["name_check"]
+        # Don't hide it: a row with good sequence checks but a doubtful name still needs a look.
+        if parsed["check"] in OK_STATES:
+            parsed["check"] = "REVIEW_NAME"
+
 def split_sheets(page_text):
     """A page may hold one or several sheets; split on the 'SPECIFICATION SHEET' header."""
     chunks = [c for c in SHEET_SPLIT_RE.split(page_text) if c.strip()]
@@ -436,15 +594,17 @@ def main():
                 fixed = attempt_fixes(upright, parsed, strip_dashes=strip_dashes)
                 if fixed:
                     parsed.update(fixed[0], fix=fixed[1])
+            attempt_name_fix(upright, parsed, sheet_index=j)     # name retry (runs after the sequence retry)
             j += 1
             row = {"file": pdf.name, "page": i, "sheet_on_page": j, **parsed}
             rows.append(row)
             print(f"p{i}.{j}: {row['name']} | {row['bases_reported']} bases | Tm {row['tm_c']} | "
                   f"{row['check']} {('(' + row['fix'] + ')') if row['fix'] else ''}"
+                  f"{(' [name: ' + row['name_check'] + ']') if row['name_check'] != 'OK' else ''}"
                   f"{(' [text fixes: ' + row['text_fixes'] + ']') if row['text_fixes'] else ''}", flush=True)
 
     out = pdf.with_suffix(".csv")
-    fields = ["file", "page", "sheet_on_page", "name", "sequence", "bases_reported",
+    fields = ["file", "page", "sheet_on_page", "name", "name_check", "name_fix", "sequence", "bases_reported",
               "bases_counted", "tm_c", "folding_tm_c", "mw_sheet", "mw_calc", "mw_check", "ext_sheet", "ext_calc", "ext_check", "check", "fix", "text_fixes"]
     with open(out, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields)
