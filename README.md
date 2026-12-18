@@ -6,7 +6,7 @@ Python scripts and Jupyter Notebooks to extract data from IDT spec sheets for pr
 ### Quick Overview
 
 Go from IDT spec sheets, either hardcopy or downloaded, to a useful spreadsheet/text data table.  
-(If you have the primers in your order history in a currently accessible IDT account, use 'IDT Oligo History Report', see [my repo 'IDT Oligo History Report mining for making lab primer lists'](https://github.com/fomightez/IDT_oligo_history_report_mining) as that is a much better route to collecting this information and can be combined with that collected from spec sheets using the approaches shared here.)
+(If you have the primers in your order history in a currently accessible IDT account, instead use 'IDT Oligo History Report' as the source for collecting primer information, see [my repo 'IDT Oligo History Report mining for making lab primer lists'](https://github.com/fomightez/IDT_oligo_history_report_mining), as that is a better route and can be combined with that collected from spec sheets using the approaches shared here.)
 
 
 Format for the generated final entries for the spreadsheet/text data table:
