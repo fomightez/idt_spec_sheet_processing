@@ -6,7 +6,7 @@ Python scripts and Jupyter Notebooks to extract data from IDT spec sheets for pr
 ### Quick Overview
 
 Go from IDT spec sheets, either hardcopy or downloaded, to a useful spreadsheet/text data table.  
-(If you have the primers in your order history in a currently accessible IDT account, instead use 'IDT Oligo History Report' as the source for collecting primer information, see [my repo 'IDT Oligo History Report mining for making lab primer lists'](https://github.com/fomightez/IDT_oligo_history_report_mining), as that is a better route and can be combined with an established primer list/spreadshhet or with data collected from spec sheets, using the approaches shared here.)
+(If you have the primers in your order history in a currently accessible IDT account, instead use 'IDT Oligo History Report' as the source for collecting primer information, see [my repo 'IDT Oligo History Report mining for making lab primer lists'](https://github.com/fomightez/idt_oligo_history_report_mining), as that is a better route and can be combined with an established primer list/spreadshhet or with data collected from spec sheets, using the approaches shared here.)
 
 
 Format for the generated final entries for the spreadsheet/text data table:
@@ -77,7 +77,7 @@ For now, the OCR looking at spec sheets won't handle duplexes.
 
 ## RELATED
 
-[IDT Oligo History Report mining for making lab primer lists](https://github.com/fomightez/IDT_oligo_history_report_mining) - Python scripts to extract data from downloaded IDT Oligo History Reports for primers/oligonucleotides.  
+[IDT Oligo History Report mining for making lab primer lists](https://github.com/fomightez/idt_oligo_history_report_mining) - Python scripts to extract data from downloaded IDT Oligo History Reports for primers/oligonucleotides.  
 While OCR is good, it is not perfect and you should stick with IDT Oligo History Report mining when you can. The approach in that repo, in particular `idt_primer_download_miner.py`, makes it so data mined from downloaded Oligo History Reports can easily be combined with those mined from spec sheets using the approaches in notebookes here. In fact, see the notebook `Updating_primer_list_with_data_from_scanned_IDT_Spec_Sheets.ipynb` for updating your lab's primer list with data collected by mining the IDT Oligo History Reports, and/or spec sheets. 
 
 
