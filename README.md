@@ -33,7 +33,7 @@ Most likely you want to use the Jupyter Notebook, `Updating_primer_list_with_dat
 
 Then follow the 'HOW-to-USE GUIDE' below to work throught that notebook.
 
-If you are just working with IDT's Oligo History Reports, you can use JupyterLite by clicking [here]() <--- Upload this link to launch the JupyterLite nb version of the Updating nb.
+If you are just working with IDT's Oligo History Reports, you can use JupyterLite with `Updating_primer_list_with_data_from_IDT_Oligo_History_reportsFOR_JUPYTERLITE.ipynb` by clicking [here]() <--- Upload this link to launch the JupyterLite nb version of the Updating nb.
 
 
 ---------
@@ -90,7 +90,7 @@ For now, the OCR looking at spec sheets won't handle duplexes. And the details o
 ## RELATED
 
 [IDT Oligo History Report mining for making lab primer lists](https://github.com/fomightez/idt_oligo_history_report_mining) - Python scripts to extract data from downloaded IDT Oligo History Reports for primers/oligonucleotides.  
-While OCR is good, it is not perfect and you should stick with IDT Oligo History Report mining when you can. The approach in that repo, in particular `idt_primer_download_miner.py`, makes it so data mined from downloaded Oligo History Reports can easily be combined with those mined from spec sheets using the approaches in notebookes here. In fact, see the notebook `Updating_primer_list_with_data_from_IDT_Oligo_History_reports_and_scanned_IDT_Spec_Sheets.ipynb` for updating your lab's primer list with data collected by mining the IDT Oligo History Reports, and/or spec sheets. 
+While OCR is good, it is not perfect and you should stick with IDT Oligo History Report mining when you can. The approach in that repo, in particular `idt_primer_download_miner.py`, makes it so data mined from downloaded Oligo History Reports can easily be combined with those mined from spec sheets using the approaches in notebookes here. In fact, see the notebook `Updating_primer_list_with_data_from_IDT_Oligo_History_reports_and_scanned_IDT_Spec_Sheets.ipynb` for updating your lab's primer list with data collected by mining the IDT Oligo History Reports, and/or spec sheets. (Or if you only source is Oligo History Reports downloaded from IDT, i.e, `.xlsx` files, you can use `Updating_primer_list_with_data_from_IDT_Oligo_History_reportsFOR_JUPYTERLITE.ipynb` by clicking [here]() <--- Upload this link to launch the JupyterLite nb version of the Updating nb.)
 
 
 
