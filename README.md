@@ -1,5 +1,5 @@
 # idt_spec_sheet_processing
-Python scripts and Jupyter Notebooks to extract data from IDT spec sheets for primers/oligonucleotides and combine into a useful form. (The main notebook featured here will also use downloaded IDT oligo order history reports as a sounce, that support coming from [my repo 'idt_oligo_history_report_mining'](https://github.com/fomightez/idt_oligo_history_report_mining).)
+Python scripts and Jupyter Notebooks to extract data from IDT spec sheets for primers/oligonucleotides and combine into a useful form. (The main notebook featured here will also use downloaded IDT oligo order history reports as a source, that support coming from [my repo 'idt_oligo_history_report_mining'](https://github.com/fomightez/idt_oligo_history_report_mining).)
 
 -------
 
