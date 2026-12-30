@@ -14,7 +14,7 @@ primer sequence <tab> name of the primer <tab> comments
 
 (That is essentially a remix of the standard FASTA format with the 'comments' being analogous to the optional description on the header line.)
 
-The important part is that the software here is to avoid errors in the sequence and names of the primer by making it programmatic to collect and process the data from the IDT spec sheets to result in a primer spreadsheet/text data table.  The 'comments' field is the only part you'd want to generally be editing by hand.
+The important part is that the software here is to avoid errors in the sequence and names of the primer by making it programmatic to collect and process the data from either downloaded IDT Oligo History Reports or the IDT spec sheets to result in a primer spreadsheet/text data table.  The 'comments' field is the only part you'd want to generally be editing by hand.
 
 
 
@@ -23,7 +23,17 @@ The important part is that the software here is to avoid errors in the sequence 
 
 ### Looking for a free & convenient place to use the scripts and notebooks without touching your local machine?
 
-I have been using MyBinder-provided Jupyter sessions launched from [my 3Dscatter_plot_mod_playground-binder](https://github.com/fomightez/3Dscatter_plot_mod_playground-binder) repo to develop & run these scripts and notebooks after uploading them and the necessary data. Go to [there](https://github.com/fomightez/3Dscatter_plot_mod_playground-binder) and click the '`launch binder`' to get started in a Jupyter session without logging in or signing up for anything. (MyBinder, by the Jupyter Community, provides temporary, anonymous remote sessions for  computational efforts with that aren't overly demanding.) 
+I have been using MyBinder-provided Jupyter sessions launched from [my 3Dscatter_plot_mod_playground-binder](https://github.com/fomightez/3Dscatter_plot_mod_playground-binder) repo to develop & run these scripts and notebooks after uploading them and the necessary data. Go to [there](https://github.com/fomightez/3Dscatter_plot_mod_playground-binder) and click the '`launch binder`' to get started in a Jupyter session without logging in or signing up for anything. (Or just click [here]() to start a session.) MyBinder, by the Jupyter Community, provides temporary, anonymous remote sessions for  computational efforts with that aren't overly demanding.
+
+Most likely you want to use the Jupyter Notebook, `Updating_primer_list_with_data_from_IDT_Oligo_History_reports_and_scanned_IDT_Spec_Sheets.ipynb` as it can handle any source of the primer details does all the steps and can work with some adjustment even if you don't yet have an established primer list for your laboratory yet, and so when the session starts up open a new Jupyter and run the following command, or alternatively run that following command in a terminal window in the session by leaving off the exclamation point:
+
+```shell
+!curl -OL https://raw.githubusercontent.com/fomightez/idt_spec_sheet_processing/refs/heads/main/nbs/Updating_primer_list_with_data_from_IDT_Oligo_History_reports_and_scanned_IDT_Spec_Sheets.ipynb
+```
+
+Then follow the 'HOW-to-USE GUIDE' below to work throught that notebook.
+
+If you are just working with IDT's Oligo History Reports, you can use JupyterLite by clicking [here]() <--- Upload this link to launch the JupyterLite nb version of the Updating nb.
 
 
 ---------
@@ -35,15 +45,17 @@ I'd suggest running in MyBinder-provided Jupyter sessions launched from [my 3Dsc
 
 What do you need?
 - A place to run Jupyter Notebooks using the Python kernel (not WASM-based)
-- PDF files of IDT spec sheets (orientation doesn't matter)
+- sources of primer details: they can be Oligo History Reports downloaded from your IDT account for recent purchases from IDT or PDF files of IDT spec sheets (orientation doesn't matter)
 - The appropriate Jupyter Notebook or notebooks to run
 
-For the PDF files of the spec sheets, you can use either scanned from hardcopies or downloaded from IDT. Each spec sheet should be on a separate page in the PDF file. You can combine several pages into a single PDF as you scan hardcopies. You don't want the file size to get to giant as it will make them hard to email yourself. You can has as many PDF files as you want. The downloaded sheets from IDT come with additional pages that you don't want, and so you need to do some extra steps to extract and get each on a single page. You can use the steps in `idt_unzip_and_extract_first_pages_of_download_order_spec_sheet_zips.ipynb` BEFORE THE combine step to do this programmatically.
+Oligo History Reports downloaded from IDT are less error-prone than OCR and so always favor those as a source when you can.
+
+For the PDF files of the spec sheets, you can use either scanned from hardcopies or downloaded from IDT. Each spec sheet should be on a separate page in the PDF file. You can combine several pages into a single PDF as you scan hardcopies. You don't want the file size to get to giant as it will make them hard to email yourself. You can has as many PDF files as you want. 
 
 
 
 
-When you have Jupyter running and IDT spec sheets as single pages in whatever number of PDF files you end up with, the next step left is just running the appropriate provided Jupyter Notebooks and most things will be handled.  If you are just getting started, you'd use `Collecting_data_from_scanned_IDT_Spec_Sheets.ipynb`. Once you have an established main listing, you switch to using `Updating_primer_list_with_data_from_IDT_Oligo_History_reports_and_scanned_IDT_Spec_Sheets.ipynb` going forward to add more primers as you need to update.
+When you have Jupyter running and sources of the primer details in whatver number files you end up with, the next step left is just running the appropriate provided Jupyter Notebooks and most things will be handled.  If you are just getting started, you'd use `Collecting_data_from_scanned_IDT_Spec_Sheets.ipynb`. Once you have an established main listing, you switch to using `Updating_primer_list_with_data_from_IDT_Oligo_History_reports_and_scanned_IDT_Spec_Sheets.ipynb` going forward to add more primers as you need to update.
 
 The Optical Character Recognition (OCR) from the spec sheets isn't always perfect; however, the Jupyter notebook/scripts will signal those that need additional scrutiny. Look for `REVIEW: checks failed, verify against the scan` or `only length was verified` in the comments field to highlight those.
 
@@ -72,7 +84,7 @@ The scripts and notebooks:
 Excel opens `combined_primers.tsv` wrong when double-clicked (`°` garbled with default encoding, or no columns with utf-8-sig).  
 Easiest solution: open the `.tsv` file in Sublime Text (or other text editor; on VSCode is acceptable from Microsoft productes), and then copy-paste contents into Excel.
 
-For now, the OCR looking at spec sheets won't handle duplexes. 
+For now, the OCR looking at spec sheets won't handle duplexes. And the details of modified oligos, such as TaqMan probes, will need to be checked if using spec sheets as a source because the validation steps normally down in regards to length and sequence of the primer cannot be performed with those.
 
 
 ## RELATED
