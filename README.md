@@ -23,7 +23,7 @@ The important part is that the software here is to avoid errors in the sequence 
 
 ### Looking for a free & convenient place to use the scripts and notebooks without touching your local machine?
 
-I have been using MyBinder-provided Jupyter sessions launched from [my 3Dscatter_plot_mod_playground-binder](https://github.com/fomightez/3Dscatter_plot_mod_playground-binder) repo to develop & run these scripts and notebooks after uploading them and the necessary data. Go to [there](https://github.com/fomightez/3Dscatter_plot_mod_playground-binder) and click the '`lauch binder`' to get started in a Jupyter session without logging in or signing up for anything. (MyBinder, by the Jupyter Community, provides temporary, anonymous remote sessions for  computational efforts with that aren't overly demanding.) 
+I have been using MyBinder-provided Jupyter sessions launched from [my 3Dscatter_plot_mod_playground-binder](https://github.com/fomightez/3Dscatter_plot_mod_playground-binder) repo to develop & run these scripts and notebooks after uploading them and the necessary data. Go to [there](https://github.com/fomightez/3Dscatter_plot_mod_playground-binder) and click the '`launch binder`' to get started in a Jupyter session without logging in or signing up for anything. (MyBinder, by the Jupyter Community, provides temporary, anonymous remote sessions for  computational efforts with that aren't overly demanding.) 
 
 
 ---------
