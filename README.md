@@ -47,11 +47,12 @@ If you are just working with IDT's Oligo History Reports, you can use JupyterLit
 I'd suggest running in MyBinder-provided Jupyter sessions launched from [my 3Dscatter_plot_mod_playground-binder](https://github.com/fomightez/3Dscatter_plot_mod_playground-binder). repo 
 
 What do you need?
-- A place to run Jupyter Notebooks using the Python kernel (not WASM-based)
+- A place to run Jupyter Notebooks using the Python kernel (see offered options in the section directly above)
 - sources of primer details: they can be Oligo History Reports downloaded from your IDT account for recent purchases from IDT or PDF files of IDT spec sheets (orientation doesn't matter)
-- The appropriate Jupyter Notebook or notebooks to run
+- optional: a curated primer list previously generated
+- The appropriate Jupyter Notebook(s) to run
 
-Oligo History Reports downloaded from IDT are less error-prone than OCR and so always favor those as a source when you can.
+Oligo History Reports downloaded from IDT are less error-prone than OCR, and so always favor those as a source when you can.
 
 For the PDF files of the spec sheets, you can use either scanned from hardcopies or downloaded from IDT. Each spec sheet should be on a separate page in the PDF file. You can combine several pages into a single PDF as you scan hardcopies. You don't want the file size to get to giant as it will make them hard to email yourself. You can has as many PDF files as you want. 
 
@@ -59,6 +60,8 @@ For the PDF files of the spec sheets, you can use either scanned from hardcopies
 
 
 When you have Jupyter running and sources of the primer details in whatver number files you end up with, the next step left is just running the appropriate provided Jupyter Notebooks and most things will be handled.  If you are just getting started, you'd use `Collecting_data_from_scanned_IDT_Spec_Sheets.ipynb`. Once you have an established main listing, you switch to using `Updating_primer_list_with_data_from_IDT_Oligo_History_reports_and_scanned_IDT_Spec_Sheets.ipynb` going forward to add more primers as you need to update.
+
+The script that combines things will respect the authority of the 'main', curated primer list.  
 
 The Optical Character Recognition (OCR) from the spec sheets isn't always perfect; however, the Jupyter notebook/scripts will signal those that need additional scrutiny. Look for `REVIEW: checks failed, verify against the scan` or `only length was verified` in the comments field to highlight those.
 
