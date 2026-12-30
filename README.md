@@ -9,8 +9,11 @@ Go from IDT spec sheets, either hardcopy or downloaded, to a useful spreadsheet/
 (If you have the primers in your order history in a currently accessible IDT account, instead use 'IDT Oligo History Report' as the source for collecting primer information, see [my repo 'IDT Oligo History Report mining for making lab primer lists'](https://github.com/fomightez/idt_oligo_history_report_mining), as that is a better route and can be combined with an established primer list/spreadsheet or with data collected from spec sheets, using the approaches shared here.)
 
 
-Format for the generated final entries for the spreadsheet/text data table:
+Format for the generated final entries for the spreadsheet/text data table:  
+
+```code
 primer sequence <tab> name of the primer <tab> comments 
+```
 
 (That is essentially a remix of the standard FASTA format with the 'comments' being analogous to the optional description on the header line.)
 
