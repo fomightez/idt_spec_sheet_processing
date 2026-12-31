@@ -31,7 +31,7 @@ MyBinder, by the Jupyter Community, provides temporary, anonymous remote session
 
 [![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/fomightez/3Dscatter_plot_mod_playground-binder/main?urlpath=git-pull%3Frepo%3Dhttps%253A%252F%252Fgithub.com%252Ffomightez%252Fidt_spec_sheet_processing%26urlpath%3Dlab%252Ftree%252Fidt_spec_sheet_processing%252Fnbs%252Fjupyterlite%252FUpdating_primer_list_with_data_from_IDT_Oligo_History_reportsFOR_JUPYTERLITE.ipynb%26branch%3Dmain)
 
-If that is not the notebook you want, you can run the following command, or alternatively run that following command in a terminal window in the session by leaving off the exclamation point, **adjusting the URL as you need**:
+If that is not the notebook you want, you can run the following command, or alternatively run that following command in a terminal window in the session by leaving off the exclamation point, **adjusting the URL as needed to fetch the notebook you want**:
 
 ```shell
 !curl -OL https://raw.githubusercontent.com/fomightez/idt_spec_sheet_processing/refs/heads/main/nbs/Updating_primer_list_with_data_from_IDT_Oligo_History_reports_and_scanned_IDT_Spec_Sheets.ipynb
