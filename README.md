@@ -35,7 +35,7 @@ Then follow [the 'HOW-to-USE GUIDE'](https://github.com/fomightez/idt_spec_sheet
 
 I have been using MyBinder-provided Jupyter sessions launched from [my 3Dscatter_plot_mod_playground-binder repo](https://github.com/fomightez/3Dscatter_plot_mod_playground-binder) to develop & run these scripts and notebooks after uploading them and the necessary data. 
 
-If that link above does not result in the notebook you want, you can run the following command, or alternatively run that following command in a terminal window in the session by leaving off the exclamation point, **adjusting the URL as needed to fetch the notebook you want**:
+If the links at the start of this section do not result in the presence of particular notebook you want, you can run the following command, or alternatively run that following command in a terminal window in the session by leaving off the exclamation point, **adjusting the URL as needed to fetch the notebook you want**:
 
 ```shell
 !curl -OL https://raw.githubusercontent.com/fomightez/idt_spec_sheet_processing/refs/heads/main/nbs/Updating_primer_list_with_data_from_IDT_Oligo_History_reports_and_scanned_IDT_Spec_Sheets.ipynb
