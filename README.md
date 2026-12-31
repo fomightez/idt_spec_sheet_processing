@@ -26,18 +26,22 @@ The important part is that the software here is to avoid errors in the sequence 
 
 ### Demonstration/ Looking for a free & convenient place to use the scripts and notebooks without touching your local machine?
 
-I have been using MyBinder-provided Jupyter sessions launched from [my 3Dscatter_plot_mod_playground-binder repo](https://github.com/fomightez/3Dscatter_plot_mod_playground-binder) to develop & run these scripts and notebooks after uploading them and the necessary data. Just click [here](https://mybinder.org/v2/gh/fomightez/3Dscatter_plot_mod_playground-binder/main?urlpath=%2Flab%2Ftree%2Findex.ipynb) to start a session with the notebook that you'll most likey want to use, `Updating_primer_list_with_data_from_IDT_Oligo_History_reports_and_scanned_IDT_Spec_Sheets.ipynb` as it can handle any source of the primer details does all the steps and can work with some adjustment even if you don't yet have an established primer list for your laboratory yet.  
+Click [here](https://mybinder.org/v2/gh/fomightez/3Dscatter_plot_mod_playground-binder/main?urlpath=%2Flab%2Ftree%2Findex.ipynb) to start a Jupyter session with the notebook that you'll most likey want to use, `Updating_primer_list_with_data_from_IDT_Oligo_History_reports_and_scanned_IDT_Spec_Sheets.ipynb` as it can handle any source of the primer details does all the steps and can work with some adjustment even if you don't yet have an established primer list for your laboratory yet.  
 MyBinder, by the Jupyter Community, provides temporary, anonymous remote sessions for computational efforts that aren't overly demanding.
 
 [![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/fomightez/3Dscatter_plot_mod_playground-binder/main?urlpath=git-pull%3Frepo%3Dhttps%253A%252F%252Fgithub.com%252Ffomightez%252Fidt_spec_sheet_processing%26urlpath%3Dlab%252Ftree%252Fidt_spec_sheet_processing%252Fnbs%252Fjupyterlite%252FUpdating_primer_list_with_data_from_IDT_Oligo_History_reportsFOR_JUPYTERLITE.ipynb%26branch%3Dmain)
 
-If that is not the notebook you want, you can run the following command, or alternatively run that following command in a terminal window in the session by leaving off the exclamation point, **adjusting the URL as needed to fetch the notebook you want**:
+Then follow [the 'HOW-to-USE GUIDE'](https://github.com/fomightez/idt_spec_sheet_processing#how-to-use-guide) and work through that notebook.
+
+I have been using MyBinder-provided Jupyter sessions launched from [my 3Dscatter_plot_mod_playground-binder repo](https://github.com/fomightez/3Dscatter_plot_mod_playground-binder) to develop & run these scripts and notebooks after uploading them and the necessary data. 
+
+If that link above does not result in the notebook you want, you can run the following command, or alternatively run that following command in a terminal window in the session by leaving off the exclamation point, **adjusting the URL as needed to fetch the notebook you want**:
 
 ```shell
 !curl -OL https://raw.githubusercontent.com/fomightez/idt_spec_sheet_processing/refs/heads/main/nbs/Updating_primer_list_with_data_from_IDT_Oligo_History_reports_and_scanned_IDT_Spec_Sheets.ipynb
 ```
 
-Then follow [the 'HOW-to-USE GUIDE'](https://github.com/fomightez/idt_spec_sheet_processing#how-to-use-guide) and work through that notebook.
+Then double click on that notebook in the file browser on the left to open it.
 
 If you are just working with IDT's Oligo History Reports, you can use JupyterLite with `Updating_primer_list_with_data_from_IDT_Oligo_History_reportsFOR_JUPYTERLITE.ipynb` by clicking [here](https://fomightez.github.io/JLiteCL/lab/index.html?fromURL=https://raw.githubusercontent.com/fomightez/idt_spec_sheet_processing/refs/heads/main/nbs/jupyterlite/Updating_primer_list_with_data_from_IDT_Oligo_History_reportsFOR_JUPYTERLITE.ipynb). JupyterLite runs Jupyter in your browser using Web Assembly (WASM), and so there is no remote machine and you get a more persistent-like experience; however, I advise caution and would suggest always 'downloading' an edited notebook file to your local machines typical file hierarchy, and treating the session essentially as remote and not persistent. That way you can move to a different machine, and also won't get burned when your browser's cache is updated.
 
@@ -49,8 +53,8 @@ If you are just working with IDT's Oligo History Reports, you can use JupyterLit
 
 ### HOW-to-USE GUIDE
 
-I'd suggest running in MyBinder-provided Jupyter sessions launched from [my 3Dscatter_plot_mod_playground-binder](https://github.com/fomightez/3Dscatter_plot_mod_playground-binder). repo 
-
+I'd suggest running in MyBinder-provided Jupyter sessions launched from [my 3Dscatter_plot_mod_playground-binder repo](https://github.com/fomightez/3Dscatter_plot_mod_playground-binder). See the section above.  
+ 
 What do you need?
 - A place to run Jupyter Notebooks using the Python kernel (see offered options in the section directly above)
 - sources of primer details: they can be Oligo History Reports downloaded from your IDT account for recent purchases from IDT or PDF files of IDT spec sheets (orientation doesn't matter)
